@@ -72,6 +72,21 @@ int main(void) {
   }
   say("decode: %.2f ms per 20 ms (%.0f%%), worst %.2f; first call %.0f ms\r\n", MS(total) / (n - 1), MS(total) / (n - 1) * 5, MS(worst), MS(first));
 
+  // Again with gaps: of every 25 frames, two are lost (with a later one in hand) and later five (with nothing)
+  static int16_t gap[NV_FRAME_SAMPLES];
+  nv_decoder_reset(d);
+  total = worst = 0; int lost = 0;
+  for (int i = 0; i < n; i++) {
+    const int in = i % 25;
+    const uint32_t t0 = DWT->CYCCNT;
+    if (i + 2 < n && (in == 10 || in == 11)) { nv_decode_toward(d, frames[i + (12 - in)], 12 - in, gap); lost++; }
+    else if (in >= 18 && in < 23) { nv_decode_lost(d, gap); lost++; }
+    else nv_decode(d, frames[i], gap);
+    const uint32_t t = DWT->CYCCNT - t0;
+    if (i) { total += t; if (t > worst) worst = t; }
+  }
+  say("with gaps: %d frames lost, %.2f ms per 20 ms, worst %.2f\r\n", lost, MS(total) / (n - 1), MS(worst));
+
   uint32_t *p = _stack_low; while (*p == 0xDEADBEEF) p++;
   say("stack used %u bytes, heap used %u bytes\r\n", (unsigned)((char *)_stack_top - (char *)p), (unsigned)((char *)sbrk(0) - _heap));
   for (int i = 0; i < n; i++) say("F %02x%02x%02x%02x%02x%02x\r\n", frames[i][0], frames[i][1], frames[i][2], frames[i][3], frames[i][4], frames[i][5]);

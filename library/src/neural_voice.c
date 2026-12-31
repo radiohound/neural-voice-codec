@@ -38,6 +38,7 @@ int nv_rows(nv_decoder *d, const uint8_t *f, const uint8_t *next, int ahead, flo
   fade[0] = fade[1] = fade[2] = 1;
   if (f) {
     lvn_features(f, rows[0]);
+    if (d->have) lvn_steady(rows[0], d->last);                        // no step in pitch where the frames meet
     memcpy(d->last, rows[1], sizeof d->last); d->have = 1; d->lost = 0;
     return 1;
   }

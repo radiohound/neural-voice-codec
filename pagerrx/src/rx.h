@@ -10,6 +10,7 @@
 extern "C" {
 #include "../../tdeckdec/src/fargan.h"
 void lvn_features(const unsigned char *in, float *out);
+void lvn_steady(float *first, const float *prev);
 void s3_forget(void);
 int fargan_conditioning(FARGANState *st, float *cond, const float *features);
 void fargan_subframes(FARGANState *st, float *pcm, const float *cond, int period);
@@ -149,7 +150,7 @@ static void run() {
     }
     float rows[2][FEAT]; float fade[2][2] = {{1, 1}, {1, 1}};
     bool speak = true;
-    if (have[f]) { lvn_features(frame[f], rows[0]); memcpy(last, rows[1], sizeof last); haveLast = true; gap = 0; }
+    if (have[f]) { lvn_features(frame[f], rows[0]); if (haveLast) lvn_steady(rows[0], last); memcpy(last, rows[1], sizeof last); haveLast = true; gap = 0; }
     else if (!haveLast) speak = false;
     else {
       // As the Pi fills a hole: move evenly from the sound before it to the next one heard; with none near, hold the last and fade.

@@ -164,10 +164,17 @@ static int step_of(float v, float lo, float hi, int bits) {
 }
 static float value_of(int i, float lo, float hi, int bits) { return lo + i * (hi - lo) / ((1 << bits) - 1); }
 
-static const float PITCH_HALF[4] = {-.09f, -.02f, .02f, .09f};
+static const float PITCH_HALF[4] = {-.09f, -.02f, .02f, .09f};      // what the sender picks from
+static const float PITCH_HALF_OUT[4] = {-.09f, 0, 0, .09f};        // what the receiver does with it: the two small codes mean "steady"
 
 typedef struct { LPCNetEncState *enc; } Encoder;
-typedef struct { FARGANState fargan; int started; } Decoder;
+typedef struct { FARGANState fargan; int started, have; float last[NB_FEATURES]; } Decoder;
+
+// Steadies the pitch where two frames meet: the first row of a frame goes halfway to `prev`, the row played just before it,
+// unless the two are far apart (a real jump). Without this and the zeros above the quantized pitch shakes, which sounds as a drone.
+EXPORT void lvn_steady(float *first, const float *prev) {
+    if (fabsf(first[NC] - prev[NC]) < .15f) first[NC] = (first[NC] + prev[NC]) / 2;
+}
 
 EXPORT void *lvn_encoder(void) {
     Encoder *e = calloc(1, sizeof *e);
@@ -240,7 +247,7 @@ EXPORT void lvn_features(const unsigned char *in, float *out) {
         f[1][i] = mean + BOOK[3][d * NC + i];
     }
     for (int k = 0; k < 2; k++) {
-        f[k][NC] = value_of(pitch, -1.5f, 1.5f, 6) + (k ? PITCH_HALF[dp] : -PITCH_HALF[dp]);
+        f[k][NC] = value_of(pitch, -1.5f, 1.5f, 6) + (k ? PITCH_HALF_OUT[dp] : -PITCH_HALF_OUT[dp]);
         f[k][NC + 1] = value_of(voicing, -.5f, .5f, 2);
     }
     memcpy(out, f, sizeof f);
@@ -266,8 +273,11 @@ EXPORT void lvn_synth(void *state, const float *feat, short *pcm) {
 
 // 6 bytes -> 320 samples at 16 kHz
 EXPORT void lvn_decode(void *state, const unsigned char *in, short *pcm) {
+    Decoder *s = state;
     float f[2][NB_FEATURES];
     lvn_features(in, f[0]);
+    if (s->have) lvn_steady(f[0], s->last);
+    memcpy(s->last, f[1], sizeof s->last); s->have = 1;
     for (int k = 0; k < 2; k++) lvn_synth(state, f[k], pcm + k * LPCNET_FRAME_SIZE);
 }
 

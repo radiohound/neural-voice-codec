@@ -23,6 +23,7 @@ void lvn_encode(void *state, const short *pcm, unsigned char *out);
 void lvn_analyse(void *state, const short *pcm, float *out);
 void lvn_pack(const float *in, unsigned char *out);
 void lvn_features(const unsigned char *in, float *out);
+void lvn_steady(float *first, const float *prev);
 void lvn_free_encoder(void *state);
 #define NV_FEATURES 20
 #define NV_ANALYSIS (2 * NB_TOTAL_FEATURES)

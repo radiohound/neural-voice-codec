@@ -74,8 +74,13 @@ def apply(tfile, rate, inp, out):
     half = (a[:, 1, NC] - a[:, 0, NC]) / 2
     levels = np.array([-.09, -.02, .02, .09] if db == 2 else [-.03, .03])
     half = levels[np.abs(half[:, None] - levels).argmin(1)]
+    if db == 2:                       # as the C decoder (lvn.c): the two small codes mean "steady"
+        half = np.where(np.abs(half) < .05, 0, half)
     q[:, 0, NC], q[:, 1, NC] = p - half, p + half
     q[:, :, NC + 1] = scalar(a[:, :, NC + 1].mean(1), -.5, .5, vb)[:, None]
+    if db == 2:                       # and no step in pitch where the frames meet (lvn_steady)
+        first, prev = q[1:, 0, NC], q[:-1, 1, NC]
+        first[:] = np.where(np.abs(first - prev) < .15, (first + prev) / 2, first)
     e = np.sqrt(((q[:, :, :NC] - a[:, :, :NC]) ** 2).sum(2))
     print(f'{rate} bit/s: {pb + db + vb + sum(ms) + sum(ds)} bits per 20 ms; spectrum error mean {e.mean():.3f}')
     q.astype(np.float32).tofile(out)

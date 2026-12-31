@@ -6,8 +6,13 @@ It was designed for slow LoRa radio links, but the codec itself is not tied to L
 could also work with other digital radios that can carry that rate (M17, for example; not yet tried). The small model is meant for radios with
 slower processors, of about ESP32-S3 class; the full model needs a Raspberry Pi or a phone. Both ends of a link need this codec.
 
-To our ear it sounds better than Codec2 2400 and Codec2 3200, at 2400 bit/s (one listener, clean recordings, mostly one voice; four more
-voices are in `samples/`, against 2400 only, with no 3200 samples here; noisy speech is not yet tried).
+**Compared with Codec2.** To our ear, neural often sounds clearer than Codec2 2400 on clean recordings, but it depends on the voice: some
+voices sound better with Codec2 and others with neural. This is one listener's opinion.
+
+Sounding clearer is not the same as being easier to understand. In a speech recognition test (Whisper, 40 LibriSpeech speakers not used in
+training), the small model and Codec2 made a similar number of errors on clean speech. With background noise and RNNoise noise suppression
+ahead of the codec, Codec2 3200 made clearly fewer errors than the small model, and Codec2 2400 about as many. A recogniser is not a human
+listener.
 
 **[Listen to the samples](https://radiohound.github.io/neural-voice-codec/)**, side by side with Codec2 2400.
 

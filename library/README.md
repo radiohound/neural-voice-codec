@@ -57,6 +57,8 @@ NvDecoderTasks t; t.soundCore = 0; t.condCore = 1;
 decoder.begin(onPcm, nullptr, t);
 ```
 
+`NV_PROTECT_BITS` lists the 12 bits of a frame for error correction to protect.
+
 `NvDecoderTasks` also sets the tasks' priorities and stack sizes. `-D S3_RESERVE=bytes` sets how much internal memory the codec leaves free
 when it copies its weights there (12 KB unless set).
 

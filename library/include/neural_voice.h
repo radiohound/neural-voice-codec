@@ -12,6 +12,8 @@ extern "C" {
 #define NV_RATE 16000
 #define NV_FRAME_SAMPLES 320
 #define NV_FRAME_BYTES 6
+// The 12 bits of a frame that matter most (bit 0 = the top bit of the first byte): the ones for error correction to protect.
+#define NV_PROTECT_BITS { 0, 1, 10, 11, 12, 13, 14, 15, 16, 17, 18, 21 }
 
 typedef struct nv_encoder nv_encoder;
 typedef struct nv_decoder nv_decoder;

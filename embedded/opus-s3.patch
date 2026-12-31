@@ -1,0 +1,98 @@
+--- a/fargan.c
++++ b/fargan.c
+@@ -94,7 +94,7 @@
+   model = &st->model;
+ 
+   compute_generic_dense(&model->sig_net_cond_gain_dense, &gain, cond, ACTIVATION_LINEAR, st->arch);
+-  gain = exp(gain);
++  gain = expf(gain);
+   gain_1 = 1.f/(1e-5f + gain);
+ 
+   pos = PITCH_MAX_PERIOD-period-2;
+--- a/nnet_arch.h
++++ b/nnet_arch.h
+@@ -73,7 +73,7 @@
+ #ifdef HIGH_ACCURACY
+       for (int n=0; n<N; n++)
+       {
+-         output[n] = 1.f  / (1 + exp(-input[n]));
++         output[n] = 1.f  / (1 + expf(-input[n]));
+       }
+ #else
+       vec_sigmoid(output, input, N);
+@@ -82,7 +82,7 @@
+ #ifdef HIGH_ACCURACY
+       for (int n=0; n<N; n++)
+       {
+-         output[n] = tanh(input[n]);
++         output[n] = tanhf(input[n]);
+       }
+ #else
+       vec_tanh(output, input, N);
+@@ -121,6 +121,9 @@
+ 
+ void RTCD_SUF(compute_linear_) (const LinearLayer *linear, float *out, const float *in)
+ {
++#ifdef __XTENSA__
++   unsigned c0; __asm__ volatile("rsr.ccount %0" : "=r"(c0));
++#endif
+    int i, M, N;
+    const float *bias;
+    celt_assert(in != out);
+@@ -151,6 +154,9 @@
+          out[i+2*M] += linear->diag[i+2*M]*in[i];
+       }
+    }
++#ifdef __XTENSA__
++   { extern unsigned long long linear_cycles; unsigned c1; __asm__ volatile("rsr.ccount %0" : "=r"(c1)); linear_cycles += (unsigned)(c1 - c0); }
++#endif
+ }
+ 
+ /* Computes non-padded convolution for input [ ksize1 x in_channels x (len2+ksize2) ],
+--- a/vec.h
++++ b/vec.h
+@@ -186,7 +186,7 @@
+    int i, j;
+    unsigned char x[MAX_INPUTS];
+    for (i=0;i<rows;i++) out[i] = 0;
+-   for (i=0;i<cols;i++) x[i] = 127+floor(.5+127*_x[i]);
++   for (i=0;i<cols;i++) x[i] = 127+floorf(.5f+127.f*_x[i]);
+    for (i=0;i<rows;i+=8)
+    {
+       int colblocks;
+@@ -220,7 +220,7 @@
+    int i, j;
+    unsigned char x[MAX_INPUTS];
+    for (i=0;i<rows;i++) out[i] = 0;
+-   for (i=0;i<cols;i++) x[i] = 127+(int)floor(.5+127*_x[i]);
++   for (i=0;i<cols;i++) x[i] = 127+(int)floorf(.5f+127.f*_x[i]);
+    for (i=0;i<rows;i+=8)
+    {
+       for (j=0;j<cols;j+=4)
+@@ -251,7 +251,7 @@
+    int i, j;
+    opus_int8 x[MAX_INPUTS];
+    for (i=0;i<rows;i++) out[i] = 0;
+-   for (i=0;i<cols;i++) x[i] = (int)floor(.5+127*_x[i]);
++   for (i=0;i<cols;i++) x[i] = (int)floorf(.5f+127.f*_x[i]);
+    for (i=0;i<rows;i+=8)
+    {
+       int colblocks;
+@@ -285,7 +285,7 @@
+    int i, j;
+    opus_int8 x[MAX_INPUTS];
+    for (i=0;i<rows;i++) out[i] = 0;
+-   for (i=0;i<cols;i++) x[i] = (int)floor(.5+127*_x[i]);
++   for (i=0;i<cols;i++) x[i] = (int)floorf(.5f+127.f*_x[i]);
+    for (i=0;i<rows;i+=8)
+    {
+       for (j=0;j<cols;j+=4)
+@@ -328,7 +328,7 @@
+       return 0;
+    if (x > 50.f)
+       x = 50.f;
+-   integer = floor(x);
++   integer = floorf(x);
+    frac = x-integer;
+    /* K0 = 1, K1 = log(2), K2 = 3-4*log(2), K3 = 3*log(2) - 2 */
+    res.f = 0.99992522f + frac * (0.69583354f

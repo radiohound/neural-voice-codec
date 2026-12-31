@@ -1,0 +1,5 @@
+#define OPUS_BUILD 1
+#define VAR_ARRAYS 1
+#define FLOAT_APPROX 1
+#define DISABLE_DEBUG_FLOAT 1
+#define ENABLE_DEEP_PLC 1

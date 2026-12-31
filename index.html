@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>neural-voice-codec: listen</title>
+<style>
+:root { color-scheme: light dark; }
+body { font: 16px/1.5 system-ui, sans-serif; max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 1.5rem; } h2 { font-size: 1.15rem; margin: 32px 0 4px; } h2 small { font-weight: normal; opacity: .6; font-size: .8rem; }
+.row { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #8884; }
+.row span { display: block; font-size: .8rem; opacity: .65; }
+audio { width: 300px; max-width: 100%; }
+footer { margin-top: 32px; font-size: .8rem; opacity: .7; }
+</style>
+<h1>Listen: 2400 bit/s voice</h1>
+<p>The same sentences through Codec2 2400 and this project's neural codec, all set to the same loudness.
+None of these speakers was used in training. <a href="https://github.com/radiohound/neural-voice-codec">Code and details</a>.</p>
+<section><h2>Man 1 <small>CMU ARCTIC bdl</small></h2>
+<div class="row"><div><b>Original</b><span>the recording, 16 kHz</span></div><audio controls preload="none" src="samples/man1-1-original.wav" aria-label="Man 1, Original"></audio></div>
+<div class="row"><div><b>Codec2 2400</b><span>2400 bit/s</span></div><audio controls preload="none" src="samples/man1-2-codec2-2400.wav" aria-label="Man 1, Codec2 2400"></audio></div>
+<div class="row"><div><b>Neural, small model</b><span>2400 bit/s, for ESP32-S3 class radios</span></div><audio controls preload="none" src="samples/man1-3-neural-small-pass100.wav" aria-label="Man 1, Neural, small model"></audio></div>
+<div class="row"><div><b>Neural, full model</b><span>2400 bit/s, for a Pi or phone</span></div><audio controls preload="none" src="samples/man1-4-neural-full.wav" aria-label="Man 1, Neural, full model"></audio></div>
+</section>
+<section><h2>Man 2 <small>CMU ARCTIC rms</small></h2>
+<div class="row"><div><b>Original</b><span>the recording, 16 kHz</span></div><audio controls preload="none" src="samples/man2-1-original.wav" aria-label="Man 2, Original"></audio></div>
+<div class="row"><div><b>Codec2 2400</b><span>2400 bit/s</span></div><audio controls preload="none" src="samples/man2-2-codec2-2400.wav" aria-label="Man 2, Codec2 2400"></audio></div>
+<div class="row"><div><b>Neural, small model</b><span>2400 bit/s, for ESP32-S3 class radios</span></div><audio controls preload="none" src="samples/man2-3-neural-small-pass100.wav" aria-label="Man 2, Neural, small model"></audio></div>
+<div class="row"><div><b>Neural, full model</b><span>2400 bit/s, for a Pi or phone</span></div><audio controls preload="none" src="samples/man2-4-neural-full.wav" aria-label="Man 2, Neural, full model"></audio></div>
+</section>
+<section><h2>Woman 1 <small>CMU ARCTIC slt</small></h2>
+<div class="row"><div><b>Original</b><span>the recording, 16 kHz</span></div><audio controls preload="none" src="samples/woman1-1-original.wav" aria-label="Woman 1, Original"></audio></div>
+<div class="row"><div><b>Codec2 2400</b><span>2400 bit/s</span></div><audio controls preload="none" src="samples/woman1-2-codec2-2400.wav" aria-label="Woman 1, Codec2 2400"></audio></div>
+<div class="row"><div><b>Neural, small model</b><span>2400 bit/s, for ESP32-S3 class radios</span></div><audio controls preload="none" src="samples/woman1-3-neural-small-pass100.wav" aria-label="Woman 1, Neural, small model"></audio></div>
+<div class="row"><div><b>Neural, full model</b><span>2400 bit/s, for a Pi or phone</span></div><audio controls preload="none" src="samples/woman1-4-neural-full.wav" aria-label="Woman 1, Neural, full model"></audio></div>
+</section>
+<section><h2>Woman 2 <small>CMU ARCTIC clb</small></h2>
+<div class="row"><div><b>Original</b><span>the recording, 16 kHz</span></div><audio controls preload="none" src="samples/woman2-1-original.wav" aria-label="Woman 2, Original"></audio></div>
+<div class="row"><div><b>Codec2 2400</b><span>2400 bit/s</span></div><audio controls preload="none" src="samples/woman2-2-codec2-2400.wav" aria-label="Woman 2, Codec2 2400"></audio></div>
+<div class="row"><div><b>Neural, small model</b><span>2400 bit/s, for ESP32-S3 class radios</span></div><audio controls preload="none" src="samples/woman2-3-neural-small-pass100.wav" aria-label="Woman 2, Neural, small model"></audio></div>
+<div class="row"><div><b>Neural, full model</b><span>2400 bit/s, for a Pi or phone</span></div><audio controls preload="none" src="samples/woman2-4-neural-full.wav" aria-label="Woman 2, Neural, full model"></audio></div>
+</section>
+<footer>Speech from <a href="http://www.festvox.org/cmu_arctic/">CMU ARCTIC</a>, Copyright (c) 2003 Carnegie Mellon University
+(<a href="samples/CMU-ARCTIC-COPYING">terms</a>), modified: joined, run through the codecs named, and loudness matched.
+Codec2 works at 8 kHz, so its input was downsampled.</footer>
+<script>
+document.addEventListener('play', e => document.querySelectorAll('audio').forEach(a => { if (a !== e.target) a.pause(); }), true);
+</script>
+</html>

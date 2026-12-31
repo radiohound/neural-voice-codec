@@ -5,6 +5,16 @@ import sys, glob, numpy as np
 NF, NC = 20, 18
 # bits: pitch, pitch difference, voicing, stages for the mean of the two spectra, their half difference
 RATES = {2400: (6, 2, 2, (10, 10, 10), (8,)), 1600: (6, 1, 1, (10, 9), (5,))}
+# what the C receiver (lvn.c) does to 2400 after decoding: its voicing levels, and the tone detail stretched back out
+VOICING_OUT = np.array([-.38, -.20, .19, .41], np.float32)
+TONE_MID = np.array([
+    2.60216427, -0.101463534, 1.04581785, 0.753769577, 0.125524968, -0.109296411,
+    -0.523900568, -0.177814156, 0.0087104002, -0.107811801, -0.158301517, 0.0907977447,
+    -0.0818540901, -0.0122500407, -0.115756534, -0.130218178, -0.0630536899, -0.0474589467], np.float32)
+TONE_GAIN = np.array([
+    1.0, 1.00985062, 1.01856494, 1.02899528, 1.04451621, 1.04699016,
+    1.07136989, 1.10425985, 1.12459552, 1.14862359, 1.23142934, 1.29072809,
+    1.38398337, 1.58082891, 1.49135613, 2.0, 2.0, 2.0], np.float32)
 
 def load(path):
     a = np.fromfile(path, dtype=np.float32)
@@ -82,6 +92,9 @@ def apply(tfile, rate, inp, out):
         first, prev = q[1:, 0, NC], q[:-1, 1, NC]
         first[:] = np.where(np.abs(first - prev) < .15, (first + prev) / 2, first)
     e = np.sqrt(((q[:, :, :NC] - a[:, :, :NC]) ** 2).sum(2))
+    if rate == 2400:                  # as the C decoder; after the error above, which is about the tables
+        q[:, :, :NC] = TONE_MID + (q[:, :, :NC] - TONE_MID) * TONE_GAIN
+        q[:, :, NC + 1] = VOICING_OUT[np.clip(np.round((q[:, :, NC + 1] + .5) * 3), 0, 3).astype(int)]
     print(f'{rate} bit/s: {pb + db + vb + sum(ms) + sum(ds)} bits per 20 ms; spectrum error mean {e.mean():.3f}')
     q.astype(np.float32).tofile(out)
 

@@ -166,6 +166,18 @@ static float value_of(int i, float lo, float hi, int bits) { return lo + i * (hi
 
 static const float PITCH_HALF[4] = {-.09f, -.02f, .02f, .09f};      // what the sender picks from
 static const float PITCH_HALF_OUT[4] = {-.09f, 0, 0, .09f};        // what the receiver does with it: the two small codes mean "steady"
+static const float VOICING_OUT[4] = {-.38f, -.20f, .19f, .41f};     // what each voicing code stands for, on average, in real speech
+// Rounding the tone to the nearest table entry flattens its finer detail, which sounds as a drone. The receiver stretches each
+// number back out from the average of speech (TONE_MID) by what rounding shrank it, at most twice. Stronger sounded worse.
+// Both go with tables.bin: work them out again if it changes.
+static const float TONE_MID[NC] = {
+    2.60216427f, -0.101463534f, 1.04581785f, 0.753769577f, 0.125524968f, -0.109296411f,
+    -0.523900568f, -0.177814156f, 0.0087104002f, -0.107811801f, -0.158301517f, 0.0907977447f,
+    -0.0818540901f, -0.0122500407f, -0.115756534f, -0.130218178f, -0.0630536899f, -0.0474589467f};
+static const float TONE_GAIN[NC] = {
+    1.0f, 1.00985062f, 1.01856494f, 1.02899528f, 1.04451621f, 1.04699016f,
+    1.07136989f, 1.10425985f, 1.12459552f, 1.14862359f, 1.23142934f, 1.29072809f,
+    1.38398337f, 1.58082891f, 1.49135613f, 2.0f, 2.0f, 2.0f};
 
 typedef struct { LPCNetEncState *enc; } Encoder;
 typedef struct { FARGANState fargan; int started, have; float last[NB_FEATURES]; } Decoder;
@@ -243,12 +255,12 @@ EXPORT void lvn_features(const unsigned char *in, float *out) {
     float f[2][NB_FEATURES];
     for (int i = 0; i < NC; i++) {
         const float mean = BOOK[0][m[0] * NC + i] + BOOK[1][m[1] * NC + i] + BOOK[2][m[2] * NC + i];
-        f[0][i] = mean - BOOK[3][d * NC + i];
-        f[1][i] = mean + BOOK[3][d * NC + i];
+        f[0][i] = TONE_MID[i] + (mean - BOOK[3][d * NC + i] - TONE_MID[i]) * TONE_GAIN[i];
+        f[1][i] = TONE_MID[i] + (mean + BOOK[3][d * NC + i] - TONE_MID[i]) * TONE_GAIN[i];
     }
     for (int k = 0; k < 2; k++) {
         f[k][NC] = value_of(pitch, -1.5f, 1.5f, 6) + (k ? PITCH_HALF_OUT[dp] : -PITCH_HALF_OUT[dp]);
-        f[k][NC + 1] = value_of(voicing, -.5f, .5f, 2);
+        f[k][NC + 1] = VOICING_OUT[voicing];
     }
     memcpy(out, f, sizeof f);
 }

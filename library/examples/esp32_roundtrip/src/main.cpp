@@ -27,11 +27,31 @@ static void run() {
   for (int i = 0; i < nFrames; i++) dec.write(frames[i], 1000);
   dec.flush();
   const uint32_t td = millis() - t; const unsigned after = internalFree();
+  // Again with gaps, as from a radio that missed frames, and with the tasks on the other cores
   dec.end();
+  NvDecoderTasks swapped; swapped.soundCore = 0; swapped.condCore = 1; swapped.soundStack = 20 * 1024;
+  const int sent = nSamples; nSamples = 0;
+  if (!dec.begin(gotPcm, nullptr, swapped)) { Serial.println("the decoder could not start on the other cores"); return; }
+  const uint32_t tg = millis();
+  for (int i = 0; i < nFrames; i++) {
+    const int in = i % 25;                                     // of every 25 frames, two are lost and later five
+    if (i + 2 < nFrames && (in == 10 || in == 11)) dec.writeToward(frames[i + (12 - in)], 12 - in, 1000);
+    else if (in >= 18 && in < 23) dec.writeLost(1000);
+    else dec.write(frames[i], 1000);
+  }
+  dec.flush();
+  Serial.printf("with gaps, cores swapped: %d samples in %.2f s\n", nSamples, (millis() - tg) / 1000.0f);
+  dec.end(); nSamples = sent;
   Serial.printf("decoded %d samples (%.2f s) in %.2f s; free internal then %u\n", nSamples, nSamples / 16000.0f, td / 1000.0f, after);
   Serial.printf("first frames:"); for (int i = 0; i < 3; i++) { Serial.print(' '); for (int k = 0; k < NV_FRAME_BYTES; k++) Serial.printf("%02x", frames[i][k]); }
   Serial.println();
 }
 
 void setup() { Serial.begin(115200); delay(1500); run(); }
-void loop() { if (Serial.available() && Serial.read() == 'r') run(); delay(10); }
+// 'r' runs it again, 'm' runs it ten times and shows whether any memory is lost
+void loop() {
+  const int c = Serial.available() ? Serial.read() : 0;
+  if (c == 'r') run();
+  if (c == 'm') for (int i = 0; i < 10; i++) { run(); Serial.printf("after round %d: free internal %u, free PSRAM %u\n", i + 1, internalFree(), (unsigned)ESP.getFreePsram()); }
+  delay(10);
+}

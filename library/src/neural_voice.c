@@ -32,15 +32,24 @@ nv_decoder *nv_decoder_new(void) {
 }
 void nv_decoder_free(nv_decoder *d) { free(d); }
 
-// The two 10 ms rows of features for a frame, or for a missing one (f == NULL), with the loudness to fade from and to.
-int nv_rows(nv_decoder *d, const uint8_t *f, float rows[2][NV_FEATURES], float fade[3]) {
+// The two 10 ms rows of features for a frame, or for a missing one (f == NULL), with the loudness to fade from and to. For a missing
+// one, `next` is a frame heard `ahead` frames later, or NULL.
+int nv_rows(nv_decoder *d, const uint8_t *f, const uint8_t *next, int ahead, float rows[2][NV_FEATURES], float fade[3]) {
   fade[0] = fade[1] = fade[2] = 1;
   if (f) {
     lvn_features(f, rows[0]);
     memcpy(d->last, rows[1], sizeof d->last); d->have = 1; d->lost = 0;
     return 1;
   }
-  if (!d->have || ++d->lost > NV_FADE) return 0;                      // nothing to repeat, or faded out: silence
+  if (!d->have) return 0;                                             // nothing to go on: silence
+  if (next && ahead >= 1 && ahead <= NV_REACH) {                      // each lost frame goes its share of the way to the next one heard
+    float after[2][NV_FEATURES];
+    lvn_features(next, after[0]);
+    for (int i = 1; i <= 2; i++) for (int k = 0; k < NV_FEATURES; k++) rows[i - 1][k] = d->last[k] + (after[0][k] - d->last[k]) * i / (2 * ahead + 1);
+    memcpy(d->last, rows[1], sizeof d->last); d->lost = 0;
+    return 1;
+  }
+  if (++d->lost > NV_FADE) return 0;                                  // faded out: silence
   memcpy(rows[0], d->last, sizeof d->last); memcpy(rows[1], d->last, sizeof d->last);
   const float a = 1.f - (d->lost - 1.f) / NV_FADE, b = 1.f - (float)d->lost / NV_FADE;
   fade[0] = a; fade[1] = (a + b) / 2; fade[2] = b;
@@ -59,14 +68,15 @@ void nv_pcm(const float *in, int16_t *out, float from, float to) {
     out[i] = (int16_t)floorf(.5f + x);
   }
 }
-static void decode(nv_decoder *d, const uint8_t *frame, int16_t *pcm) {
+static void decode(nv_decoder *d, const uint8_t *frame, const uint8_t *next, int ahead, int16_t *pcm) {
   float rows[2][NV_FEATURES], fade[3], out[160];
-  if (!nv_rows(d, frame, rows, fade)) { memset(pcm, 0, NV_FRAME_SAMPLES * sizeof *pcm); return; }
+  if (!nv_rows(d, frame, next, ahead, rows, fade)) { memset(pcm, 0, NV_FRAME_SAMPLES * sizeof *pcm); return; }
   if (!d->warm) nv_warm(d, rows[0]);
   for (int k = 0; k < 2; k++) { fargan_synthesize(&d->fargan, out, rows[k]); nv_pcm(out, pcm + 160 * k, fade[k], fade[k + 1]); }
 }
-void nv_decode(nv_decoder *d, const uint8_t *frame, int16_t *pcm) { decode(d, frame, pcm); }
-void nv_decode_lost(nv_decoder *d, int16_t *pcm) { decode(d, NULL, pcm); }
+void nv_decode(nv_decoder *d, const uint8_t *frame, int16_t *pcm) { decode(d, frame, NULL, 0, pcm); }
+void nv_decode_lost(nv_decoder *d, int16_t *pcm) { decode(d, NULL, NULL, 0, pcm); }
+void nv_decode_toward(nv_decoder *d, const uint8_t *next, int ahead, int16_t *pcm) { decode(d, NULL, next, ahead, pcm); }
 
 void nv_release(void) {
 #ifdef ESP_PLATFORM

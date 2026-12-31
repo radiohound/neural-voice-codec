@@ -26,9 +26,9 @@ void lvn_features(const unsigned char *in, float *out);
 void lvn_free_encoder(void *state);
 #define NV_FEATURES 20
 #define NV_ANALYSIS (2 * NB_TOTAL_FEATURES)
-#define NV_FADE 3                       /* frames a gap is filled for before it goes silent */
+#define NV_FADE 3                       /* frames a gap with nothing after it is filled for before it goes silent */
 struct nv_decoder { FARGANState fargan; float last[NV_FEATURES]; int warm, have, lost; };
-int nv_rows(nv_decoder *d, const uint8_t *frame, float rows[2][NV_FEATURES], float fade[3]);
+int nv_rows(nv_decoder *d, const uint8_t *frame, const uint8_t *next, int ahead, float rows[2][NV_FEATURES], float fade[3]);
 void nv_warm(nv_decoder *d, const float *row);
 void nv_pcm(const float *in, int16_t *out, float from, float to);
 #ifdef __cplusplus

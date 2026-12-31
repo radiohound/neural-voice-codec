@@ -77,7 +77,9 @@ int s3_internal = 1;                       /* 0: keep the copies in external mem
 size_t s3_bytes_internal, s3_bytes_external;
 const void *s3_outside[4];                /* layers whose copy is to stay in external memory */
 #define S3_LAYERS 32
+#ifndef S3_RESERVE                         /* internal memory to leave free; a firmware can set it with -D */
 #define S3_RESERVE (12 * 1024)
+#endif
 static struct { const opus_int8 *w; int8_t *m; } copy[S3_LAYERS];
 void s3_forget(void) {
    for (int k = 0; k < S3_LAYERS; k++) { free(copy[k].m); copy[k].m = 0; copy[k].w = 0; }

@@ -82,6 +82,7 @@ patch_adv.py
 !library/README.md
 !library/library.json
 !library/assemble.sh
+!library/package.sh
 !library/include/
 !library/include/*.h
 !library/src/

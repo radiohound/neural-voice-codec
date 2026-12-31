@@ -23,6 +23,11 @@ void nv_encoder_free(nv_encoder *e);
 nv_decoder *nv_decoder_new(void);
 void nv_decode(nv_decoder *d, const uint8_t frame[NV_FRAME_BYTES], int16_t pcm[NV_FRAME_SAMPLES]);
 void nv_decode_lost(nv_decoder *d, int16_t pcm[NV_FRAME_SAMPLES]);   // a frame that did not arrive: the last sound again, fading out
+// A frame that did not arrive, when a later one already has: moves evenly from the last sound heard toward that one. `next` is the
+// nearest frame heard after the gap and `ahead` how many frames after the lost one it is (1: the very next). Call it once for each
+// lost frame, in order. With `next` NULL or `ahead` outside 1..NV_REACH it does what nv_decode_lost does.
+#define NV_REACH 3
+void nv_decode_toward(nv_decoder *d, const uint8_t next[NV_FRAME_BYTES], int ahead, int16_t pcm[NV_FRAME_SAMPLES]);
 void nv_decoder_reset(nv_decoder *d);                                 // before a new transmission
 void nv_decoder_free(nv_decoder *d);
 

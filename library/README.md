@@ -18,6 +18,7 @@ nv_encode(e, pcm, frame);        // int16_t pcm[320] -> uint8_t frame[6]
 nv_decoder *d = nv_decoder_new();
 nv_decode(d, frame, pcm);        // frame[6] -> pcm[320]
 nv_decode_lost(d, pcm);          // instead, when a frame did not arrive
+nv_decode_toward(d, next, n, pcm);  // instead, when it did not but the frame n later has (n up to NV_REACH)
 nv_decoder_reset(d);             // before the next transmission
 ```
 
@@ -48,6 +49,19 @@ the same as a Mac's.
 
 Use the two-core streams in `neural_voice_esp32.h`: `NvEncoderStream` and `NvDecoderStream`. You give them speech or frames and they call
 you back. Each needs much of the internal memory, so end one before beginning the other.
+
+By default the decoder's sound task is on core 1. If your radio is read from Arduino's `loop()`, put it on core 0:
+
+```c
+NvDecoderTasks t; t.soundCore = 0; t.condCore = 1;
+decoder.begin(onPcm, nullptr, t);
+```
+
+`NvDecoderTasks` also sets the tasks' priorities and stack sizes. `-D S3_RESERVE=bytes` sets how much internal memory the codec leaves free
+when it copies its weights there (12 KB unless set).
+
+`./package.sh` makes `dist/NeuralVoice-<version>.zip`, the library with its sources completed, which a project can name in `lib_deps` without
+running `setup.sh`.
 
 ```ini
 lib_deps = NeuralVoice=symlink://path/to/library

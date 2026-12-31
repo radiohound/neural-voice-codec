@@ -18,14 +18,24 @@ private:
   static void packTask(void *self);
   nv_encoder *enc = nullptr; OnFrame fn = nullptr; void *user = nullptr;
   QueueHandle_t in = nullptr, mid = nullptr; SemaphoreHandle_t done = nullptr; TaskHandle_t a = nullptr, p = nullptr;
+  void *work = nullptr;                                                      // the tasks' buffers
 };
 
+// Where the decoder's two tasks run. The sound task does most of the work and calls OnPcm; keep whatever must not wait (reading a radio)
+// on the other core, or in a task of higher priority. Arduino's loop() is on core 1 at priority 1, so a radio read from loop() wants
+// soundCore 0 and condCore 1.
+struct NvDecoderTasks {
+  int soundCore = 1, condCore = 0;
+  int soundPriority = 3, condPriority = 2;
+  uint32_t soundStack = 24 * 1024, condStack = 8 * 1024;      // bytes of internal memory; 20 KB has been enough for the sound task
+};
 class NvDecoderStream {
 public:
   typedef void (*OnPcm)(const int16_t *pcm, int samples, void *user);        // 160 samples at a time, from a codec task: play or store them there, keep it light
-  bool begin(OnPcm fn, void *user = nullptr);
+  bool begin(OnPcm fn, void *user = nullptr, const NvDecoderTasks &tasks = NvDecoderTasks());
   bool write(const uint8_t frame[NV_FRAME_BYTES], uint32_t waitMs = 0);      // false if the queue is full
   bool writeLost(uint32_t waitMs = 0);                                       // a frame that did not arrive
+  bool writeToward(const uint8_t next[NV_FRAME_BYTES], int ahead, uint32_t waitMs = 0);   // the same, as nv_decode_toward
   void flush();                                                              // returns when everything written has been played out
   void reset();                                                              // before a new transmission (flushes first)
   void end();
@@ -34,4 +44,5 @@ private:
   static void soundTask(void *self);
   nv_decoder *dec = nullptr; OnPcm fn = nullptr; void *user = nullptr;
   QueueHandle_t in = nullptr, mid = nullptr; SemaphoreHandle_t done = nullptr, warmed = nullptr; TaskHandle_t cnd = nullptr, snd = nullptr;
+  void *work = nullptr;                                                      // the tasks' buffers
 };

@@ -108,6 +108,17 @@ speech. The noise-filter trials need xiph/rnnoise in `rnnoise/`.
 
 The conditioning net (70,272 weights) is the same in all three.
 
+## Timing on the ESP32-S3
+
+While a program on a computer has the board's USB serial port open, one of the chip's two cores (core 1, where Arduino runs a sketch) loses a
+good part of its time. The same decoder test on the same T-Deck, on two cores, read 41% of real time with nothing reading the port, 57% with a
+Mac reading it and 74% with a Linux laptop reading it. The Arduino core's USB serial driver takes an interrupt every time the computer asks the
+board for data.
+
+The ESP32-S3 figures on this page were measured on 2027-01-01 with the port closed. The earlier ones were read over that port, and most were too
+high. The test programs here still report over it while they time, so their own output reads high: to see the real figure, have the board
+keep the result and read it afterwards, or show it on the screen.
+
 ## T-Deck: talking and listening, 2026-12-29
 
 **This firmware transmits, and you need an amateur radio licence to use it.** It sends on 433.2 MHz (LoRa, 125 kHz wide, SF7) at
@@ -129,50 +140,48 @@ Time per 20 ms of speech (on a built-in clip). "Plain C" is ordinary C code, wor
 
 | Part | Plain C | Now | How |
 |---|---|---|---|
-| Analysis | 18.9 ms | 10.6 ms | ESP32-S3 vector instructions for the pitch network's 8-bit matrix products; same results bit for bit |
-| Codebook search | 39.3 ms | 9 to 10 ms | ESP32-S3 vector instructions on whole numbers, 8 at a time; same frame as the float search in 198 of 200 |
+| Analysis | 16.2 ms | 8.1 ms | ESP32-S3 vector instructions for the pitch network's 8-bit matrix products; same results bit for bit |
+| Codebook search | 33.2 ms | 9.7 ms | ESP32-S3 vector instructions on whole numbers, 8 at a time; same frame as the float search in 198 of 200 |
 
 **Do not add the two rows:** they run at the same time, one on each core, while you talk. The slower one sets the pace, about
-11 ms for every 20 ms of speech, so the encoder keeps up. (One after the other they would take about 20 ms, with nothing to spare.)
+10 ms for every 20 ms of speech, so the encoder keeps up. (One after the other they would take about 18 ms, with little to spare.)
 
 Live test: a message of 20.8 s of speech was encoded and sent as it was spoken. One frame was left to encode at release and
 sending finished 0.6 s later; 130 packets, none lost at the Pi. Near the Pi only; distance not yet tried.
 
-- The internal-RAM copy of the network layers takes about 68 KB. In external RAM the analysis takes 16.5 ms instead (measured before the later
-  speed-ups).
+- The internal-RAM copy of the network layers takes about 64 KB. In external RAM the analysis takes 11.1 ms instead.
 - The chip's frames differ slightly from a Mac's for about one frame in ten (rounding); they sounded the same.
 - The last 100 ms are not sent (the button being let go), and the message ends with silence.
 
 To build, see Building above. `tdeckenc/src/lpcnet_enc.c`, `pitchdnn.c` and `nnet_default.c` are Opus files (BSD, see `train/OPUS-COPYING`)
 changed here for timing and speed.
 
-## T-Deck: decoder timing, 2026-12-29
+## T-Deck: decoder timing, 2027-01-01
 
-`tdeckdec/` decodes a built-in clip on the T-Deck with the small model in 8-bit, plays it, and times itself (`b` over USB). The figures below were measured with polishing pass 25.
+`tdeckdec/` decodes a built-in clip on the T-Deck with the small model in 8-bit, plays it, and times itself (`b` over USB). The figures below were timed with the serial port closed (see above).
 No radio here. The clip is made by `setup.sh`.
 
 | Weights | Cores | Of real time | Free internal RAM in the test |
 |---|---|---|---|
-| All internal (223 KB) | one | 54% | 57 KB |
-| Conditioning part in external RAM | one | 74% | 123 KB |
-| Conditioning part in external RAM | two | 56% | 123 KB |
-| All external | one | 226% | 280 KB |
+| All internal (223 KB) | one | 37% | 57 KB |
+| Conditioning part in external RAM | one | 52% | 123 KB |
+| Conditioning part in external RAM | two | 41% | 123 KB |
+| All external | one | 158% | 280 KB |
 
 The audio differs from the Mac's decoder by 0.7 dB a band on average. Two changes made most of the speed: tanh and sigmoid divide with the FPU's
-reciprocal estimate, and inputs are rounded to 8-bit with `floor.s`. The same two changes took the encoder's analysis from 12.4 to 10.6 ms per 20 ms
-of speech.
+reciprocal estimate, and inputs are rounded to 8-bit with `floor.s`. The same two changes sped up the encoder's analysis too.
 
 ## Pager: decoding and receiving, 2026-12-29
 
-The T-LoRa Pager's external memory (quad PSRAM) is slower than the T-Deck's, so it needs both cores.
+The T-LoRa Pager's external memory (quad PSRAM) is slower than the T-Deck's. One core now keeps up, but the programs here use both.
 
-`pagerdec/`, small model in 8-bit, with internal memory filled to about what a voice-only start of the pager firmware would have:
+`pagerdec/`, small model in 8-bit, with internal memory filled to about what a voice-only start of the pager firmware would have, timed 2027-01-01:
 
 | Weights | Cores | Of real time |
 |---|---|---|
-| Conditioning part in external RAM (154 KB internal) | two | 66% |
-| Conditioning part in external RAM | one | 96% |
-| All external | one | 429% |
+| Conditioning part in external RAM (154 KB internal) | two | 52% |
+| Conditioning part in external RAM | one | 67% |
+| All external | one | 303% |
 
 The vector matrix products give the same results as plain C (12.6 million values checked).
 

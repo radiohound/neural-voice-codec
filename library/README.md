@@ -43,9 +43,10 @@ small model and 8.0% with the full one.
 
 ### ESP32-S3
 
-`examples/esp32_roundtrip` on a T-Deck, 2026-12-31, with nothing else running: 3.00 s of speech encoded in 1.5 s and decoded in 1.5 s, about
-half of real time each. About 186 KB of internal memory was still free while encoding and 144 KB while decoding. The first three frames were
-the same as a Mac's.
+`examples/esp32_roundtrip` on a T-Deck, 2027-01-01, with nothing else running and the USB serial port closed: 3.00 s of speech encoded in 1.5 s
+and decoded in 1.3 s, that is 50% and 45% of real time. About 186 KB of internal memory was still free while encoding and 144 KB while
+decoding. The first three frames were the same as a Mac's. A computer reading the port slows the chip, so time your own code with it closed
+([why](../README.md#timing-on-the-esp32-s3)).
 
 Use the two-core streams in `neural_voice_esp32.h`: `NvEncoderStream` and `NvDecoderStream`. You give them speech or frames and they call
 you back. Each needs much of the internal memory, so end one before beginning the other.

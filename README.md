@@ -22,11 +22,12 @@ a human listener.
 an ESP32-S3 (T-Deck), an STM32H753 and an STM32F746. All ran it faster than real time; only the STM32F746 had little to spare.
 See [library/README.md](library/README.md).
 
-## Where it stands, 2026-12-31
+## Where it stands, 2027-01-01
 
 | Device | Encode | Decode | Over the air |
 |---|---|---|---|
 | Raspberry Pi 4 (full model, in [lora-aprs-pi](https://github.com/radiohound/lora-aprs-pi)) | yes | yes | yes |
+| iPhone app (full model), with a LilyGO T3 v1.6.1 as its radio | yes | yes | sent and received, with a Pi |
 | LilyGO T-Deck Plus (ESP32-S3), small model | yes, live | yes, live | sent and received, with a Pi |
 | LilyGO T-LoRa Pager (ESP32-S3), small model | not tried | yes, live | received |
 | STM32H753 (Cortex-M7), small model | timed | timed | not tried |
@@ -34,6 +35,9 @@ See [library/README.md](library/README.md).
 
 The ESP32-S3 results are from test firmware. **Neural voice is not yet part of the everyday pager or T-Deck firmware:** internal memory is the
 obstacle (see the pager section). The small model's 100 polishing passes are finished.
+
+The phone app has the same codebooks and packet format as the test firmware here, so it should also work with the T-Deck, and the pager should
+hear it. Neither has been tried yet.
 
 ## Whose work is what
 

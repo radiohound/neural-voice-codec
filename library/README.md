@@ -71,6 +71,12 @@ build_unflags = -Os
 build_flags = -O3 -D BOARD_HAS_PSRAM
 ```
 
+### Search tables: flash or RAM
+
+The encoder searches about 180 KB of codebook tables. On Cortex-M they are read from flash, which leaves that RAM to the rest of your program
+and costs about 140 KB more flash. Elsewhere they are made in RAM when the encoder first runs (on an ESP32-S3 that is PSRAM).
+`-DNV_FLASH_TABLES=0` or `=1` chooses (no effect on ESP32). The encoded frames are the same either way.
+
 ### STM32H7
 
 The plain `nv_` calls, on one core. Compiler flags (`$F` is this folder):
@@ -88,9 +94,11 @@ unit; not measured):
 | Encode | 6.34 ms | 32% |
 | Decode | 8.71 ms | 44% |
 
-- About 725 KB of flash for the whole test program.
-- Stack for the calling thread: 56 KB. Heap with an encoder and a decoder: 230 KB, mostly the encoder's search tables.
-- The weights are read from flash.
+- About 850 KB of flash for the whole test program.
+- Stack for the calling thread: 56 KB. Heap with an encoder and a decoder: about 40 KB (measured on the F746 below).
+- The weights and search tables are read from flash.
+- The times above, and the comparison below, are from before the search tables moved to flash. An earlier test on this board found the search
+  took the same time either way. The present build compiles for it but has not been run on it.
 - 146 of 150 encoded frames were the same as a Mac's. The decoded audio is not the same sample for sample as a Mac's, but measured just as
   close to the original recording (spectrum distance 9.05 dB, Mac 9.03 dB). The Cortex-M routines give the same output as plain C on the board.
 
@@ -100,12 +108,12 @@ unit; not measured):
 
 | Per 20 ms of speech | Time | Of real time |
 |---|---|---|
-| Encode | 13.08 ms | 65% |
-| Decode | 16.09 ms | 80% |
+| Encode | 12.14 ms | 61% |
+| Decode | 16.23 ms | 81% |
 
-It is in real time with little to spare: 20% of the processor while decoding, and about 35 KB of the 320 KB of RAM with both an encoder and
-a decoder loaded. A radio, audio and anything else would have to fit in that. The encoded frames were the same as the H753's, and the decoded
-audio differed from it in one sample of 48,000.
+It is in real time with little processor to spare: 19% while decoding. About 215 KB of the 320 KB of RAM is free with both an encoder and a
+decoder loaded, and the whole test program takes about 850 KB of the 1 MB of flash. The encoded frames were the same as the H753's.
+With the search tables in RAM instead, only about 35 KB of RAM was free; the frames and the decoded audio were the same.
 
 ## Trying it on another Linux board (LinHT, for example)
 

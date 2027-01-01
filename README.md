@@ -85,9 +85,9 @@ are not used.
 into `s3bench/src`, applies `embedded/opus-s3.patch`, and makes short test clips from `samples/`. It needs git, a C compiler, make, patch,
 autoconf, automake, libtool, curl or wget, sox, and python3 with numpy. On Debian or Ubuntu that is
 
-    sudo apt install git build-essential patch autoconf automake libtool curl sox python3-numpy
+    sudo apt install git build-essential patch autoconf automake libtool curl sox python3-numpy zip
 
-(setup has been run on macOS only; that line is untried). Then, with [PlatformIO](https://platformio.org):
+(setup has been run on macOS and on Linux Mint 22.3, x86_64). Then, with [PlatformIO](https://platformio.org):
 
     pio run -d tdeckenc      # or tdeckdec, pagerdec, pagerrx, s3bench
 

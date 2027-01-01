@@ -68,3 +68,4 @@ dnn/vec_neon.h vec_neon.h
 dnn/vec.h vec.h
 celt/vq.h vq.h
 celt/x86/x86_arch_macros.h x86/x86_arch_macros.h
+celt/x86/x86cpu.h celt/x86/x86cpu.h

@@ -14,7 +14,8 @@ footer { margin-top: 32px; font-size: .8rem; opacity: .7; }
 </style>
 <h1>Listen: 2400 bit/s voice</h1>
 <p>The same sentences through Codec2 2400 and this project's neural codec, all set to the same loudness.
-None of these speakers was used in training. Which codec sounds better varies with the voice, so judge for yourself. <a href="https://github.com/radiohound/neural-voice-codec">Code and details</a>.</p>
+None of these speakers was used in training. Which codec sounds better varies with the voice, so judge for yourself. The last two sets
+put them beside <a href="#ambe">AMBE+2</a>. <a href="https://github.com/radiohound/neural-voice-codec">Code and details</a>.</p>
 <section><h2>Man 1 <small>CMU ARCTIC bdl</small></h2>
 <div class="row"><div><b>Original</b><span>the recording, 16 kHz</span></div><audio controls preload="none" src="samples/man1-1-original.wav" aria-label="Man 1, Original"></audio></div>
 <div class="row"><div><b>Codec2 2400</b><span>2400 bit/s</span></div><audio controls preload="none" src="samples/man1-2-codec2-2400.wav" aria-label="Man 1, Codec2 2400"></audio></div>
@@ -39,9 +40,34 @@ None of these speakers was used in training. Which codec sounds better varies wi
 <div class="row"><div><b>Neural, small model</b><span>2400 bit/s, for ESP32-S3 class radios</span></div><audio controls preload="none" src="samples/woman2-3-neural-small-pass100.wav" aria-label="Woman 2, Neural, small model"></audio></div>
 <div class="row"><div><b>Neural, full model</b><span>2400 bit/s, for a Pi or phone</span></div><audio controls preload="none" src="samples/woman2-4-neural-full.wav" aria-label="Woman 2, Neural, full model"></audio></div>
 </section>
+<h2 id="ambe">Beside AMBE+2</h2>
+<p>AMBE+2 is the voice codec in DMR, System Fusion and P25 half-rate radios. It is <b>closed, not open source</b>: it belongs to DVSI (Digital
+Voice Systems, Inc.), and using it, including to decode, takes a DVSI chip or a paid license from DVSI. Codec2 and this neural codec are open.</p>
+<p>The AMBE+2 recordings are NIST's, from its P25 half-rate tests. They are short test words, not conversation. NIST does not publish the untouched
+recording, so "Original" is its 24 kbit/s copy, which is very close, and it is what Codec2 and the neural codec were given. AMBE+2 and Codec2
+work at 8 kHz.</p>
+<section><h2>Quiet <small>NIST test words</small></h2>
+<div class="row"><div><b>Original</b><span>NIST's 24 kbit/s copy</span></div><audio controls preload="none" src="samples/nist/quiet-1-original.wav" aria-label="Quiet, Original"></audio></div>
+<div class="row"><div><b>AMBE+2</b><span>2450 bit/s, closed (DVSI)</span></div><audio controls preload="none" src="samples/nist/quiet-2-ambe2.wav" aria-label="Quiet, AMBE+2"></audio></div>
+<div class="row"><div><b>Neural, small model</b><span>2400 bit/s, for ESP32-S3 class radios</span></div><audio controls preload="none" src="samples/nist/quiet-3-neural-small.wav" aria-label="Quiet, Neural, small model"></audio></div>
+<div class="row"><div><b>Neural, full model</b><span>2400 bit/s, for a Pi or phone</span></div><audio controls preload="none" src="samples/nist/quiet-4-neural-full.wav" aria-label="Quiet, Neural, full model"></audio></div>
+<div class="row"><div><b>Codec2 2400</b><span>2400 bit/s</span></div><audio controls preload="none" src="samples/nist/quiet-5-codec2-2400.wav" aria-label="Quiet, Codec2 2400"></audio></div>
+</section>
+<section><h2>Nightclub noise <small>NIST test words</small></h2>
+<div class="row"><div><b>Original</b><span>NIST's 24 kbit/s copy</span></div><audio controls preload="none" src="samples/nist/noise-1-original.wav" aria-label="Nightclub noise, Original"></audio></div>
+<div class="row"><div><b>AMBE+2</b><span>2450 bit/s, closed (DVSI)</span></div><audio controls preload="none" src="samples/nist/noise-2-ambe2.wav" aria-label="Nightclub noise, AMBE+2"></audio></div>
+<div class="row"><div><b>Neural, small model</b><span>2400 bit/s, for ESP32-S3 class radios</span></div><audio controls preload="none" src="samples/nist/noise-3-neural-small.wav" aria-label="Nightclub noise, Neural, small model"></audio></div>
+<div class="row"><div><b>Neural, full model</b><span>2400 bit/s, for a Pi or phone</span></div><audio controls preload="none" src="samples/nist/noise-4-neural-full.wav" aria-label="Nightclub noise, Neural, full model"></audio></div>
+<div class="row"><div><b>Codec2 2400</b><span>2400 bit/s</span></div><audio controls preload="none" src="samples/nist/noise-5-codec2-2400.wav" aria-label="Nightclub noise, Codec2 2400"></audio></div>
+<div class="row"><div><b>Neural, small model, noise removal</b><span>RNNoise before encoding</span></div><audio controls preload="none" src="samples/nist/noise-6-neural-small-noise-removal.wav" aria-label="Nightclub noise, Neural, small model, noise removal"></audio></div>
+<div class="row"><div><b>Codec2 2400, noise removal</b><span>RNNoise before encoding</span></div><audio controls preload="none" src="samples/nist/noise-7-codec2-2400-noise-removal.wav" aria-label="Nightclub noise, Codec2 2400, noise removal"></audio></div>
+</section>
 <footer>Speech from <a href="http://www.festvox.org/cmu_arctic/">CMU ARCTIC</a>, Copyright (c) 2003 Carnegie Mellon University
 (<a href="samples/CMU-ARCTIC-COPYING">terms</a>), modified: joined, run through the codecs named, and loudness matched.
-Codec2 works at 8 kHz, so its input was downsampled.</footer>
+Codec2 works at 8 kHz, so its input was downsampled.<br>
+Test words and AMBE+2 recordings: <a href="https://www.nist.gov/ctl/pscr/speech-intelligibility-demo">NIST PSCR speech intelligibility demo</a>,
+credit to NIST (<a href="https://www.nist.gov/copyrights-disclaimers">terms</a>), modified: converted to 16 kHz and loudness matched. NIST does not endorse this
+project. AMBE+2 is a trademark of DVSI.</footer>
 <script>
 document.addEventListener('play', e => document.querySelectorAll('audio').forEach(a => { if (a !== e.target) a.pause(); }), true);
 </script>

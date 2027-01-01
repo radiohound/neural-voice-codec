@@ -59,7 +59,7 @@ obstacle (see the pager section). The small model's 100 polishing passes are fin
 | `pagerrx/` | pager test firmware: receives and plays over the air; no transmit code (see below) |
 | `models/` | the finished small model (PyTorch weights, after all 100 polishing passes) |
 | `embedded/`, `setup.sh` | our changes to Opus for the ESP32-S3, and the script that fetches Opus and applies them (see Building) |
-| `samples/` | listening comparisons with Codec2 2400 (CMU ARCTIC voices) |
+| `samples/` | listening comparisons with Codec2 2400 (CMU ARCTIC voices) and with AMBE+2 (NIST recordings) |
 | `stm32dec/` | decoder and encoder timing on the STM32H753 / H743 (see below) |
 | `export.sh` | remakes the C weights from a model |
 | `experiments/` | working scripts: listening comparisons, error-protection trials; most will not run from a fresh clone |

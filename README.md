@@ -11,8 +11,8 @@ voices sound better with Codec2 and others with neural. This is one listener's o
 
 Sounding clearer is not the same as being easier to understand. In a speech recognition test (Whisper, 40 LibriSpeech speakers not used in
 training), the small model and Codec2 made a similar number of errors on clean speech. With background noise and RNNoise noise suppression
-ahead of the codec, Codec2 3200 made clearly fewer errors than the small model, and Codec2 2400 about as many. A recogniser is not a human
-listener.
+ahead of the codec, Codec2 3200 made clearly fewer errors than the small model, and Codec2 2400 as many or somewhat fewer. A recogniser is not
+a human listener.
 
 **[Listen to the samples](https://radiohound.github.io/neural-voice-codec/)**, side by side with Codec2 2400.
 
@@ -68,6 +68,9 @@ obstacle (see the pager section). The small model's 100 polishing passes are fin
 
 The codebooks used over the air are `tdeckenc/tables.bin` (the same file as `pagerrx/tables.bin`), made from `quant/tables.npz` by
 `quant/to_bin.py`, which also sets the order of the entries so that a bit error does less harm.
+
+Rounding to the codebooks loses some detail, which can be heard as a drone. The decoder makes up part of it: it stretches the tone
+numbers back out and steadies the pitch from frame to frame (`tdeckenc/src/lvn.c`). The 6 bytes are the same either way.
 
 The finished small model is here in two forms: `models/small-pass100.pth` (PyTorch) and `tdeckdec/src/fargan_data.c` / `.h` (its weights
 exported for C, 8-bit). It was trained on about 6 hours of [LibriSpeech](https://www.openslr.org/12) `dev-clean` (CC BY 4.0), the set the

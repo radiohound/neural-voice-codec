@@ -39,9 +39,6 @@ obstacle (see the pager section). The small model's 100 polishing passes are fin
 The phone app has the same codebooks and packet format as the test firmware here, so it should also work with the T-Deck, and the pager should
 hear it. Neither has been tried yet.
 
-**iPhone app testers:** the app isn't open to outside testers yet. If you'd like to try it when it is, contact me (K6ATV, via
-[QRZ.com](https://www.qrz.com/db/K6ATV)).
-
 ## Whose work is what
 
 | Part | From |

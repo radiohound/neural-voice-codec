@@ -2,7 +2,14 @@
 
 Speech at 2400 bit/s: 320 samples (20 ms of 16 kHz, 16-bit mono) to 6 bytes and back. New on 2026-12-31: expect changes.
 
-**Run `../setup.sh` once first.** It downloads Opus and completes `src/codec/`, which is not stored in the repository.
+**Using the release zip** (PlatformIO): nothing to run first. The sources in it are complete.
+
+```ini
+lib_deps = https://github.com/radiohound/neural-voice-codec/releases/download/v0.2.0/NeuralVoice-0.2.0.zip
+```
+
+**Using a clone of the repository:** run `../setup.sh` once first. It downloads Opus and completes `src/codec/`, which is not stored in the repository.
+The examples and scripts named below are in the repository, not in the zip.
 
 On the Pi, `../setup.sh` itself was not completed: it needs autoconf, automake and libtool, which that Pi did not have. The library was
 completed on a Mac and copied over.
@@ -33,11 +40,11 @@ small model and 8.0% with the full one.
 
 ## Where it runs
 
-| | How | State on 2026-12-31 |
+| | How | State on 2027-01-01 |
 |---|---|---|
 | Mac | `make` in `examples/wavtool`: WAV to 2400 bit/s and back | built and run |
 | Linux | the same | built and run on a Raspberry Pi 4 (64-bit, gcc 14): decoding used about 2% of real time |
-| ESP32-S3 with PSRAM | PlatformIO library; `examples/esp32_roundtrip` (T-Deck and T-LoRa Pager) | T-Deck: run, see below. T-LoRa Pager: builds, not run |
+| ESP32-S3 with PSRAM | PlatformIO library; `examples/esp32_roundtrip` (T-Deck and T-LoRa Pager) | T-Deck: run, see below. T-LoRa Pager: run, in the [pager firmware](https://github.com/radiohound/lora-aprs-pager) from v0.1.0-alpha.18 |
 | STM32H7 and other Cortex-M7 | compile `src/*.c` and `src/codec/*.c` into your project; `examples/stm32h7_nucleo` | run on a Nucleo-H753ZI, see below |
 | STM32F746 | the same, with `-mfpu=fpv5-sp-d16`; `examples/stm32f746_nucleo` | run on a Nucleo-F746ZG, see below |
 
@@ -46,7 +53,7 @@ small model and 8.0% with the full one.
 `examples/esp32_roundtrip` on a T-Deck, 2027-01-01, with nothing else running and the USB serial port closed: 3.00 s of speech encoded in 1.5 s
 and decoded in 1.3 s, that is 50% and 45% of real time. About 186 KB of internal memory was still free while encoding and 144 KB while
 decoding. The first three frames were the same as a Mac's. A computer reading the port slows the chip, so time your own code with it closed
-([why](../README.md#timing-on-the-esp32-s3)).
+([why](https://github.com/radiohound/neural-voice-codec#timing-on-the-esp32-s3)).
 
 Use the two-core streams in `neural_voice_esp32.h`: `NvEncoderStream` and `NvDecoderStream`. You give them speech or frames and they call
 you back. Each needs much of the internal memory, so end one before beginning the other.
@@ -63,8 +70,8 @@ decoder.begin(onPcm, nullptr, t);
 `NvDecoderTasks` also sets the tasks' priorities and stack sizes. `-D S3_RESERVE=bytes` sets how much internal memory the codec leaves free
 when it copies its weights there (12 KB unless set).
 
-`./package.sh` makes `dist/NeuralVoice-<version>.zip`, the library with its sources completed, which a project can name in `lib_deps` without
-running `setup.sh`.
+`./package.sh` makes `dist/NeuralVoice-<version>.zip`, the library with its sources completed, which is what the release carries. To use a
+clone from another project instead:
 
 ```ini
 lib_deps = NeuralVoice=symlink://path/to/library

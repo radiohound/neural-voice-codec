@@ -19,7 +19,7 @@ a human listener.
 ## Library
 
 `library/` has the codec ready to use in your own project: 320 samples in, 6 bytes out, and back. It has been run on a Mac, a Raspberry Pi 4,
-an ESP32-S3 (T-Deck), an STM32H753 and an STM32F746. All ran it faster than real time; only the STM32F746 had little to spare.
+an ESP32-S3 (T-Deck and T-LoRa Pager), an STM32H753 and an STM32F746. All ran it faster than real time; only the STM32F746 had little to spare.
 See [library/README.md](library/README.md).
 
 ## Where it stands, 2027-01-01

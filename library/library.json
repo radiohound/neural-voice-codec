@@ -1,7 +1,7 @@
 {
   "name": "NeuralVoice",
   "version": "0.2.0",
-  "description": "Neural voice codec at 2400 bit/s, built on Opus's FARGAN. Run ../setup.sh once to complete it.",
+  "description": "Neural voice codec at 2400 bit/s, built on Opus's FARGAN. From a clone, run ../setup.sh once; the release zip is complete.",
   "license": "BSD-3-Clause",
   "frameworks": "arduino",
   "platforms": "espressif32",

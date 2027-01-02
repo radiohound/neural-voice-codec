@@ -33,7 +33,7 @@ See [library/README.md](library/README.md).
 | STM32H753 (Cortex-M7), small model | timed | timed | not tried |
 | STM32F746 (Cortex-M7, 216 MHz), small model | timed, 65% of real time | timed, 80% of real time | not tried |
 
-The ESP32-S3 results are from test firmware. **Neural voice is not yet part of the everyday pager or T-Deck firmware:** internal memory is the
+The ESP32-S3 results are from test firmware. **Neural voice is not yet part of the everyday [pager or T-Deck firmware](https://github.com/radiohound/lora-aprs-pager):** internal memory is the
 obstacle (see the pager section). The small model's 100 polishing passes are finished.
 
 The phone app has the same codebooks and packet format as the test firmware here, so it should also work with the T-Deck, and the pager should

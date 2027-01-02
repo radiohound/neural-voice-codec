@@ -29,15 +29,14 @@ See [library/README.md](library/README.md).
 | Raspberry Pi 4 (full model, in [lora-aprs-pi](https://github.com/radiohound/lora-aprs-pi)) | yes | yes | yes |
 | iPhone app (full model), with a LilyGO T3 v1.6.1 as its radio | yes | yes | sent and received, with a Pi |
 | LilyGO T-Deck Plus (ESP32-S3), small model | yes, live | yes, live | sent and received, with a Pi |
-| LilyGO T-LoRa Pager (ESP32-S3), small model | not tried | yes, live | received |
+| LilyGO T-LoRa Pager (ESP32-S3), small model | yes, live | yes, live | sent and received, with a T-Deck |
 | STM32H753 (Cortex-M7), small model | timed | timed | not tried |
 | STM32F746 (Cortex-M7, 216 MHz), small model | timed, 65% of real time | timed, 80% of real time | not tried |
 
-The ESP32-S3 results are from test firmware. **Neural voice is not yet part of the everyday [pager or T-Deck firmware](https://github.com/radiohound/lora-aprs-pager):** internal memory is the
-obstacle (see the pager section). The small model's 100 polishing passes are finished.
+The ESP32-S3 timings are from test firmware. **Neural voice is part of the [pager and T-Deck firmware](https://github.com/radiohound/lora-aprs-pager/releases)
+from v0.1.0-alpha.18.** It is new there and has had only short tests. The small model's 100 polishing passes are finished.
 
-The phone app has the same codebooks and packet format as the test firmware here, so it should also work with the T-Deck, and the pager should
-hear it. Neither has been tried yet.
+The phone app has the same codebooks and packet format as the firmware. A pager has heard the phone app's neural speech, sent through a T-Deck.
 
 ## Whose work is what
 
@@ -193,8 +192,8 @@ The vector matrix products give the same results as plain C (12.6 million values
 transmit code. Over the air: 85 of 85 packets of a 13.6 s message, nothing filled in. The radio must be read by a task above the decoder: read
 at a lower priority, about one packet in six was never heard. `r` and `l` over USB run a self test with no radio.
 
-**It does not yet fit in the real pager firmware.** The decoder needs about 158 KB of internal memory for weights and 36 to 46 KB for task
-stacks. The firmware has about 110 KB free when idle and 189 KB early in start-up. Work on freeing memory is under way.
+On 2026-12-29 it did not yet fit in the real pager firmware: the decoder needs about 158 KB of internal memory for weights and 36 to 46 KB for
+task stacks, and the firmware had about 110 KB free when idle. Memory has since been freed, and it is in the firmware from v0.1.0-alpha.18.
 
 ## STM32H753 / H743 (Cortex-M7), 2026-12-29
 
